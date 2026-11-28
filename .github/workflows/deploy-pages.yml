@@ -46,7 +46,11 @@ jobs:
           mkdir -p pages-dist/.well-known
           cp public/.well-known/nostr.json pages-dist/.well-known/nostr.json
           node -e 'const data = JSON.parse(require("fs").readFileSync("pages-dist/.well-known/nostr.json", "utf8")); if (!/^[0-9a-f]{64}$/.test(data.names?.kenneth ?? "")) process.exit(1)'
-          find pages-dist -name '.*' ! -path 'pages-dist/.well-known' ! -path 'pages-dist/.nojekyll' -print | grep . && exit 1 || true
+          # These build internals were excluded by the previous artifact defaults.
+          rm -rf pages-dist/.vite
+          rm -f pages-dist/.assetsignore
+          unexpected=$(find pages-dist -name '.*' ! -path 'pages-dist/.well-known' ! -path 'pages-dist/.nojekyll' -print)
+          if [ -n "$unexpected" ]; then printf 'Unexpected hidden artifacts:\\n%s\\n' "$unexpected"; exit 1; fi
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pages-dist
@@ -56,3 +60,16 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           timeout: 1200000
+      - name: Verify live NIP-05 endpoint
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --silent --show-error --fail --max-time 15 -D /tmp/nostr-headers -o /tmp/nostr-live.json 'https://majesticcreations.org/.well-known/nostr.json?name=kenneth' \
+              && node -e 'const fs = require("fs"); const actual = JSON.parse(fs.readFileSync("/tmp/nostr-live.json", "utf8")); const expected = JSON.parse(fs.readFileSync("public/.well-known/nostr.json", "utf8")); if (actual.names?.kenneth !== expected.names.kenneth) process.exit(1)' \
+              && grep -Eiq '^access-control-allow-origin:[[:space:]]*\*[[:space:]]* /tmp/nostr-headers; then
+              echo 'Live NIP-05 identity and CORS verified.'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'NIP-05 endpoint or CORS verification failed.' >&2
+          exit 1
