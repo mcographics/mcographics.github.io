@@ -54,18 +54,20 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pages-dist
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           include-hidden-files: true
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
         with:
-          timeout: 1200000
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          timeout: 600000
       - name: Verify live NIP-05 endpoint
         run: |
           for attempt in $(seq 1 12); do
             if curl --silent --show-error --fail --max-time 15 -D /tmp/nostr-headers -o /tmp/nostr-live.json 'https://majesticcreations.org/.well-known/nostr.json?name=kenneth' \
               && node -e 'const fs = require("fs"); const actual = JSON.parse(fs.readFileSync("/tmp/nostr-live.json", "utf8")); const expected = JSON.parse(fs.readFileSync("public/.well-known/nostr.json", "utf8")); if (actual.names?.kenneth !== expected.names.kenneth) process.exit(1)' \
-              && grep -Eiq '^access-control-allow-origin:[[:space:]]*\*[[:space:]]* /tmp/nostr-headers; then
+              && grep -Eiq '^access-control-allow-origin:[[:space:]]*\*[[:space:]]*$' /tmp/nostr-headers; then
               echo 'Live NIP-05 identity and CORS verified.'
               exit 0
             fi
