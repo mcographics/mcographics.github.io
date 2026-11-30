@@ -7,7 +7,7 @@ const repositoryUrl = "https://github.com/mcographics/journey-with-jesus";
 
 export const metadata: Metadata = {
   title: "Journey with Jesus | Collaborations | Majestic Creations",
-  description: "A collaboration case study for Journey with Jesus: an anime-inspired, Scripture-centered animation project founded by Eric Oberhausen, with Kenneth Salmon serving as Editor / Webmaster.",
+  description: "A collaboration case study for Journey with Jesus: an anime-inspired, Scripture-centered animation project founded by Eric Oberhausen, with Kenneth Salmon serving as Editor & Digital Platform Lead.",
   alternates: { canonical: "/collaborations/journey-with-jesus/" },
   openGraph: {
     title: "Journey with Jesus | Majestic Creations Collaborations",
@@ -60,7 +60,7 @@ export default function JourneyWithJesusCollaborationPage() {
           <h2 id="my-role-title">Working with <em>purpose.</em></h2>
           <div className="collab-role-grid">
             <article><span className="collab-role-index">01 / Founder</span><h3>Eric Oberhausen</h3><p>Founder of Journey with Jesus and the originating creative vision for its Scripture-centered animated storytelling.</p></article>
-            <article><span className="collab-role-index">02 / Editor &amp; Webmaster</span><h3>Kenneth Salmon</h3><p>Supporting the project's digital presence through site content editing, website maintenance, presentation, and the ongoing development of its online experience.</p></article>
+            <article><span className="collab-role-index">02 / Editor &amp; Digital Platform Lead</span><h3>Kenneth Salmon</h3><p>Designed and built the project's website, and leads content editing, platform development, maintenance, and ongoing digital operations.</p></article>
           </div>
         </div>
       </section>
