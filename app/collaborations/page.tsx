@@ -46,7 +46,7 @@ export default function CollaborationsPage() {
               <p>A Scripture-centered storytelling project bringing the life, teachings, miracles, sacrifice, and resurrection of Jesus Christ to a new audience through cinematic, anime-inspired animation.</p>
               <dl className="collab-mini-facts">
                 <div><dt>Founded by</dt><dd>Eric Oberhausen</dd></div>
-                <div><dt>My contribution</dt><dd>Editor / Webmaster</dd></div>
+                <div><dt>My contribution</dt><dd>Editor & Digital Platform Lead</dd></div>
               </dl>
               <a className="collab-action" href="/collaborations/journey-with-jesus/">View collaboration <span aria-hidden="true">↗</span></a>
               <nav className="collab-social-links" aria-label="Journey with Jesus social media">
