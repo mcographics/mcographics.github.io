@@ -57,6 +57,9 @@ export default function CollaborationsPage() {
                 <a className="collab-social-link" data-platform="facebook" href="https://www.facebook.com/KerygmaPath" target="_blank" rel="noopener noreferrer" aria-label="Journey with Jesus on Facebook (opens in a new tab)" title="Facebook">
                   <svg aria-hidden="true" viewBox="0 0 320 512"><path d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06H297V6.26S260.43 0 225.36 0C152.8 0 105.47 44.38 105.47 124.72v70.62H24.5V288h80.97v224h99.2V288z" /></svg>
                 </a>
+                <a className="collab-social-link" data-platform="x" href="https://x.com/kerygmapath" target="_blank" rel="noopener noreferrer" aria-label="Kerygma Path on X (opens in a new tab)" title="X">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.49h2.039L6.488 3.24H4.3l13.31 17.403Z" /></svg>
+                </a>
               </nav>
             </div>
           </article>
