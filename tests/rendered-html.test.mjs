@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import test from "node:test";
+import test, { after } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const repositoryStatus = JSON.parse(await readFile(new URL("../app/repository-status.json", import.meta.url), "utf8"));
 const scriptureVerses = JSON.parse(await readFile(new URL("../app/scripture-verses.json", import.meta.url), "utf8"));
@@ -14,6 +16,49 @@ const siteHeaderSource = await readFile(new URL("../app/SiteHeader.tsx", import.
 const aboutPageSource = await readFile(new URL("../app/about/page.tsx", import.meta.url), "utf8");
 const everyExpertEmbedSource = await readFile(new URL("../app/about/EveryExpertEmbed.tsx", import.meta.url), "utf8");
 const expectedPrivateProjects = Object.values(repositoryStatus.repositories).filter((repository) => repository.visibility === "PRIVATE").length;
+
+// The bundled Worker uses Cloudflare runtime modules that plain Node cannot import.
+const previewOrigin = "http://127.0.0.1:4183";
+const preview = spawn(process.execPath, [
+  fileURLToPath(new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url)),
+  "dev", "--config", "dist/server/wrangler.json", "--ip", "127.0.0.1", "--inspector-port", "0", "--port", "4183",
+], {
+  cwd: new URL("../", import.meta.url),
+  env: { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_LOG_PATH: ".wrangler/wrangler.log" },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+let previewLogs = "";
+let previewError;
+for (const stream of [preview.stdout, preview.stderr]) {
+  stream.setEncoding("utf8");
+  stream.on("data", (chunk) => { previewLogs = (previewLogs + chunk).slice(-12_000); });
+}
+preview.on("error", (error) => { previewError = error; });
+after(() => preview.kill());
+
+let ready = false;
+for (let attempt = 0; attempt < 60; attempt += 1) {
+  if (previewError || preview.exitCode !== null || preview.signalCode !== null) break;
+  try {
+    const response = await fetch(previewOrigin, { signal: AbortSignal.timeout(1_000) });
+    if (response.ok) {
+      await response.body?.cancel();
+      ready = true;
+      break;
+    }
+  } catch {
+    // The local Worker may need a few seconds to start.
+  }
+  await new Promise((resolve) => setTimeout(resolve, 500));
+}
+if (!ready) {
+  preview.kill();
+  throw new Error(`Rendered HTML Worker preview did not start. ${previewError?.message ?? ""}\n${previewLogs}`);
+}
+
+async function render(path = "/") {
+  return fetch(`${previewOrigin}${path}`, { headers: { accept: "text/html" }, redirect: "manual" });
+}
 
 test("includes locally hosted Grok and Unity logos in their appropriate studio categories", async () => {
   const grokCategory = studioToolLogosSource.split('label: "AI & Assistants"')[1].split('label: "Development & Frameworks"')[0];
@@ -50,18 +95,6 @@ test("keeps the homepage hero statement proportionate across screen sizes", () =
   assert.match(globalStyles, /\.hero h1\{font-size:clamp\(62px,7\.5vw,116px\);line-height:\.86\}/);
   assert.match(globalStyles, /@media\(max-width:760px\)\{\.hero h1\{font-size:clamp\(52px,15\.5vw,82px\)\}\}/);
 });
-
-async function render(path = "/") {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }),
-    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
-    { waitUntil() {}, passThroughOnException() {} },
-  );
-}
 
 function assertSharedMobileNavigation(html) {
   assert.match(html, /aria-label="Open navigation menu"/);
@@ -182,9 +215,9 @@ test("server-renders the Majestic Creations portfolio", async () => {
   assert.match(html, /"@type":"Organization"/i);
   assert.match(html, /"@type":"WebSite"/i);
   assert.match(html, /rel="shortcut icon" href="\/favicon-32x32\.png"/i);
-  assert.match(html, /rel="icon" href="\/favicon-32x32\.png" sizes="32x32" type="image\/png"/i);
-  assert.match(html, /rel="icon" href="\/icon-192x192\.png" sizes="192x192" type="image\/png"/i);
-  assert.match(html, /rel="apple-touch-icon" href="\/apple-touch-icon\.png" sizes="180x180" type="image\/png"/i);
+  assert.match(html, /<link\b(?=[^>]*\brel="icon")(?=[^>]*\bhref="\/favicon-32x32\.png")(?=[^>]*\bsizes="32x32")(?=[^>]*\btype="image\/png")[^>]*>/i);
+  assert.match(html, /<link\b(?=[^>]*\brel="icon")(?=[^>]*\bhref="\/icon-192x192\.png")(?=[^>]*\bsizes="192x192")(?=[^>]*\btype="image\/png")[^>]*>/i);
+  assert.match(html, /<link\b(?=[^>]*\brel="apple-touch-icon")(?=[^>]*\bhref="\/apple-touch-icon\.png")(?=[^>]*\bsizes="180x180")(?=[^>]*\btype="image\/png")[^>]*>/i);
   assert.doesNotMatch(html, /rel="(?:shortcut icon|icon|apple-touch-icon)" href="\/brand\/majestic-lion\.png"/i);
   assert.match(html, /<link rel="alternate" type="application\/rss\+xml" title="Majestic Creations Journal" href="\/rss\.xml"/i);
   assert.match(html, /Turning bold ideas/);
