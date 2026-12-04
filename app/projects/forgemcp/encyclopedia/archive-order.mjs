@@ -1,4 +1,4 @@
-export { archiveSortStorageKey, loadArchiveSort, orderRecords, saveArchiveSort, sortOptions } from '../../../archive-sort.mjs';
+export { archiveSortStorageKey, loadArchiveSort, orderRecords, saveArchiveSort, sortOptions, subscribeArchiveSort } from '../../../archive-sort.mjs';
 
 /** @param {string} value */
 function validDate(value) {

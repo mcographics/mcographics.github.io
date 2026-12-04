@@ -106,7 +106,7 @@ function assertSharedMobileNavigation(html) {
   assert.match(globalStyles, /\.nav-dropdown a:focus-visible/);
   assert.match(globalStyles, /\.site-header #contact-submenu\{left:50%;transform:translateX\(-50%\)\}/);
   assert.match(globalStyles, /\.site-header \.nav-dropdown-panel>a\{[^}]*background:transparent;border:0;box-shadow:none/);
-  assert.match(globalStyles, /\.site-header:has\(\.nav-dropdown-panel>a:hover\) \+ \.hero \.scripture-ticker,\s*\.site-header:has\(\.nav-dropdown-panel>a:focus-visible\) \+ \.hero \.scripture-ticker\{filter:blur\(2\.5px\);opacity:\.48\}/);
+  assert.match(globalStyles, /\.site-header:has\(\.nav-dropdown:hover\) \+ \.hero \.scripture-ticker,\s*\.site-header:has\(\.nav-dropdown:focus-within\) \+ \.hero \.scripture-ticker\{filter:blur\(2\.5px\);opacity:\.48\}/);
   assert.match(homepageSource, /filter === "unreal-engine"/);
   assert.match(homepageSource, /activeCategory === "Creative and Development" \?/);
   assert.doesNotMatch(siteHeaderSource, /<Link[^>]*Research Project: Tanya OS/);
@@ -338,7 +338,7 @@ test("server-renders the Majestic Creations portfolio", async () => {
     "The Islamic Dilemma", "Work Day with God", "ChainBreaker", "Bible Recorder & Note Taker",
     "From Islam to Christ", "Words of Yeshua", "Truth News", "Grace Seek",
   ]) {
-    assert.ok(html.includes(`data-project-title="${name}" data-categories="Applications and Tools | Faith-Based"`), `${name} should remain in Applications and Tools and appear in Faith-Based`);
+    assert.ok(html.includes(`data-project-title="${name.replaceAll("&", "&amp;")}" data-categories="Applications and Tools | Faith-Based"`), `${name} should remain in Applications and Tools and appear in Faith-Based`);
   }
   const photoNestCardStart = html.indexOf('data-project-title="PhotoNest"');
   const photoNestCardEnd = html.indexOf("</article>", photoNestCardStart);
@@ -438,9 +438,9 @@ test("server-renders the Majestic Creations portfolio", async () => {
   assert.doesNotMatch(homepageSource, /work-day-with-god-slides\/00-work-day-with-god-cover\.png/);
   assert.doesNotMatch(homepageSource, /work-day-with-god-featured\.png/);
   assert.doesNotMatch(homepageSource, /words_of_yeshua_\d+_cropped\.png/);
-  assert.equal((html.match(/class="project-download"/g) ?? []).length, 9);
+  assert.equal((html.match(/class="project-download"/g) ?? []).length, 8);
   assert.equal((html.match(/>Download<\/a>/g) ?? []).length, 4);
-  assert.equal((html.match(/>Choose Version<\/button>/g) ?? []).length, 5);
+  assert.equal((html.match(/>Choose Version<\/button>/g) ?? []).length, 4);
   assert.doesNotMatch(html, /class="project-download">↓/);
   assert.match(homepageSource, /title: "FieroLink GT"/);
   assert.match(homepageSource, /workDayReleases\.windows\.version/);
@@ -575,10 +575,10 @@ test("renders the About Me biography page", async () => {
   assert.match(html, /<title>About Me \| Majestic Creations<\/title>/i);
   assert.match(html, /src="\/about\/kenneth-salmon\.png"/);
   assert.match(html, /alt="Portrait of Kenneth Salmon"/);
-  assert.match(html, /href="https:\/\/x\.com\/Cmdr_Striker"/);
-  assert.match(html, /@Cmdr_Striker/);
+  assert.match(html, /href="https:\/\/x\.com\/_KennethSalmon"/);
+  assert.match(html, /@_KennethSalmon/);
   assert.match(html, /class="social-verified-badge" aria-label="Verified X account"/);
-  assert.match(html, /Follow Kenneth Salmon on X at Cmdr Striker/);
+  assert.match(html, /Follow Kenneth Salmon on X at _KennethSalmon/);
   assert.match(html, /Kenneth Salmon on EveryExpert/);
   assert.match(aboutPageSource, /className="portrait-social-row"/);
   assert.match(aboutPageSource, /className="about-socials"[\s\S]*className="everyexpert-profile"/);
@@ -609,7 +609,7 @@ test("renders the Contact Us form and delivery target", async () => {
   assertSharedMobileNavigation(html);
   assert.match(html, /<title>Contact Us \| Majestic Creations<\/title>/i);
   assert.match(html, /<h1 id="contact-heading">Contact<br[^>]*><em>us\.<\/em><\/h1>/);
-  assert.match(html, /<form class="contact-form" action="https:\/\/formsubmit\.co\/majesticcreationsottawa@outlook\.com" method="POST">/);
+  assert.match(html, /<form\b(?=[^>]*\bid="contact-form")(?=[^>]*\bclass="contact-form")[^>]*\baction="https:\/\/formsubmit\.co\/majesticcreationsottawa@outlook\.com" method="POST">/);
   assert.match(html, /name="name"/);
   assert.match(html, /id="contact-name"[^>]*required/);
   assert.match(html, /name="email"/);
@@ -633,15 +633,10 @@ test("renders the Majestic Creations blog", async () => {
   assert.match(html, /Welcome to the Majestic Creations Journal/);
   assert.match(html, /<span class="post-number">00 - Start<\/span>/);
   assert.match(html, /href="\/blog\/welcome-to-majestic-creations"/);
-  assert.match(html, /<a class="post-card" href="\/blog\/forgemcp-hand-rigging-skinning-animation-2026-10-30"><span class="post-number">01<\/span>/);
-  assert.match(html, /<a class="post-card" href="\/blog\/forgemcp-codex-blender-skills-2026-10-29"><span class="post-number">02<\/span>/);
-  assert.match(html, /<a class="post-card" href="\/blog\/forgemcp-inspecting-a-1001-node-blueprint"><span class="post-number">03<\/span>/);
-  assert.match(html, /<a class="post-card" href="\/blog\/forgemcp-a-careful-bridge-between-creative-tools"><span class="post-number">04<\/span>/);
-  assert.match(html, /<a class="post-card" href="\/blog\/jasperprism-render-transform-realize-light"><span class="post-number">05<\/span>/);
-  assert.match(html, /<a class="post-card" href="\/blog\/tanyaos-examiner-structured-cognitive-evaluation-2026-10-05"><span class="post-number">06<\/span>/);
-  assert.match(html, /<a class="post-card" href="\/blog\/tanyaos-holographic-desktop-and-causal-scenarios-2026-10-02"><span class="post-number">07<\/span>/);
-  assert.match(html, /TanyaOS: Building an Original Cognitive Engine/);
-  assert.match(html, /href="\/blog\/tanyaos-original-cognitive-engine-2026-10-01"/);
+  const cards = [...html.matchAll(/<a class="post-card" href="([^"]+)"><span class="post-number">(\d+)<\/span>/g)];
+  assert.deepEqual(cards.map(([, , number]) => Number(number)), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(cards[0][1], "/blog/journey-with-jesus-creative-collaboration");
+  assert.equal(cards[7][1], "/blog/forgemcp-a-careful-bridge-between-creative-tools");
   assert.match(html, /class="blog-pagination"/);
   assert.match(html, /href="\/blog\/page\/2"/);
   assert.match(html, /Ideas · Process · Progress/);
@@ -702,18 +697,24 @@ test("renders paginated blog archive pages", async () => {
   const firstPageHtml = await firstPageResponse.text();
   const firstArchiveStart = firstPageHtml.indexOf('class="post-archive"');
   assert.notEqual(firstArchiveStart, -1);
-  const firstArchiveHtml = firstPageHtml.slice(firstArchiveStart);
-  const blueprintUpdatePosition = firstArchiveHtml.indexOf('href="/blog/forgemcp-inspecting-a-1001-node-blueprint"');
-  const forgemcpPosition = firstArchiveHtml.indexOf('href="/blog/forgemcp-a-careful-bridge-between-creative-tools"');
-  const jasperprismPosition = firstArchiveHtml.indexOf('href="/blog/jasperprism-render-transform-realize-light"');
-  const octoberUpdatePosition = firstArchiveHtml.indexOf('href="/blog/tanyaos-examiner-structured-cognitive-evaluation-2026-10-05"');
-  assert.ok(forgemcpPosition >= 0 && jasperprismPosition > forgemcpPosition);
-  assert.ok(blueprintUpdatePosition >= 0 && blueprintUpdatePosition < forgemcpPosition);
-  assert.ok(octoberUpdatePosition > jasperprismPosition);
-
   const response = await render("/blog/page/2");
   assert.equal(response.status, 200);
   const html = await response.text();
+  const secondArchiveStart = html.indexOf('class="post-archive"');
+  assert.notEqual(secondArchiveStart, -1);
+  // New posts can move the original fixtures onto the next archive page.
+  const archiveCards = (pageHtml, start) => [...pageHtml.slice(start).matchAll(/<a class="post-card" href="([^"]+)"/g)].map((match) => match[1]);
+  const firstCards = archiveCards(firstPageHtml, firstArchiveStart);
+  const secondCards = archiveCards(html, secondArchiveStart);
+  const orderedCards = [...firstCards, ...secondCards];
+  assert.equal(new Set(orderedCards).size, orderedCards.length, "archive pages must not repeat cards");
+  const requiredOrder = [
+    "/blog/forgemcp-inspecting-a-1001-node-blueprint",
+    "/blog/forgemcp-a-careful-bridge-between-creative-tools",
+    "/blog/jasperprism-render-transform-realize-light",
+    "/blog/tanyaos-examiner-structured-cognitive-evaluation-2026-10-05",
+  ].map((slug) => orderedCards.indexOf(slug));
+  assert.ok(requiredOrder.every((position, index) => position >= 0 && (index === 0 || position > requiredOrder[index - 1])));
   assertSharedMobileNavigation(html);
   assert.match(html, /<title>Blog · Page 2 \| Majestic Creations<\/title>/i);
   assert.match(html, /More from/);
@@ -723,20 +724,21 @@ test("renders paginated blog archive pages", async () => {
   assert.match(html, /href="\/blog\/page\/3"/);
   assert.match(html, /href="\/blog"[^>]*aria-label="Previous blog page"/);
 
-  assert.match(html, /From Islam to Christ v0\.2\.29: A Translation Button, a Deeper Reader, and an Honest Release/);
-  assert.match(html, /href="\/blog\/islamic-dilemma-0-1-1-test-4-github-updater"/);
+  assert.match(html, /TanyaOS: Building an Original Cognitive Engine/);
+  assert.match(html, /href="\/blog\/tanyaos-original-cognitive-engine-2026-10-01"/);
   assert.match(html, /href="\/blog\/tanyaos-brain-memory-neural-field-2026-09-28"/);
-
 
   const thirdPageResponse = await render("/blog/page/3");
   assert.equal(thirdPageResponse.status, 200);
   const thirdPageHtml = await thirdPageResponse.text();
-  assert.match(thirdPageHtml, /ChainBreaker 0\.0\.1: Break the Chains\. Build the Man\./);
-  assert.match(thirdPageHtml, /src="\/projects\/chainbreaker-blog-banner\.png"/);
+  assert.match(thirdPageHtml, /From Islam to Christ v0\.2\.29: A Translation Button, a Deeper Reader, and an Honest Release/);
+  assert.match(thirdPageHtml, /href="\/blog\/islamic-dilemma-0-1-1-test-4-github-updater"/);
 
   const fourthPageResponse = await render("/blog/page/4");
   assert.equal(fourthPageResponse.status, 200);
   const fourthPageHtml = await fourthPageResponse.text();
+  assert.match(fourthPageHtml, /ChainBreaker 0\.0\.1: Break the Chains\. Build the Man\./);
+  assert.match(fourthPageHtml, /src="\/projects\/chainbreaker-blog-banner\.png"/);
   assert.match(fourthPageHtml, /src="\/projects\/work-day-with-god-card-banner\.png"/);
   assert.match(fourthPageHtml, /src="\/projects\/fierolink-gt-banner\.png"/);
 
@@ -888,10 +890,10 @@ test("renders the dedicated Tanya OS experience with current capabilities and wo
   assert.match(html, /data-dark-src="\/projects\/tanyaos-identity-2026\.png"/);
   assert.match(html, /data-light-src="\/projects\/tanyaos-identity-2026_light\.png"/);
   assert.match(html, /Concept artwork/);
-  const tanyaFooter = html.match(/<footer class="tanya-footer">[\s\S]*?<\/footer>/)?.[0] ?? "";
-  assert.match(tanyaFooter, /<a href="\/#work">All projects<\/a>/);
-  assert.match(tanyaFooter, /<a href="\/blog\/">Studio journal<\/a>/);
-  assert.match(tanyaFooter, /<a href="\/contact\/">Contact<\/a>/);
+  const tanyaFooter = html.match(/<footer class="site-footer"[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? "";
+  assert.match(tanyaFooter, /aria-label="Majestic Creations home"/);
+  assert.match(tanyaFooter, /<a href="\/contact\/">Contact Us<\/a>/);
+  assert.match(tanyaFooter, /<a href="\/privacy\/">Privacy<\/a>/);
   assert.match(html, /sentience remains an open research question/i);
   assert.match(html, /The local prototype supports connected conversation, local speech recognition, and local neural-speech paths/);
   assert.match(html, /source repository is private/);
@@ -1077,7 +1079,7 @@ test("renders generated category and tag archives", async () => {
 
 test("generates blog discovery files", async () => {
   const generated = JSON.parse(await readFile(new URL("../app/blog/generated-posts.json", import.meta.url), "utf8"));
-  assert.equal(generated.posts.length, 42);
+  assert.equal(generated.posts.length, 46);
   const postsBySlug = new Map(generated.posts.map((post) => [post.slug, post]));
   assert.deepEqual([...postsBySlug.keys()].sort(), [
     "bible-recorder-note-taker-1-0-0",
@@ -1096,6 +1098,7 @@ test("generates blog discovery files", async () => {
     "from-islam-to-christ-v0-2-29-translation-and-release",
     "islamic-dilemma-0-1-1-test-4-github-updater",
     "jasperprism-render-transform-realize-light",
+    "journey-with-jesus-creative-collaboration",
     "netrunner-launcher-build-410",
     "netrunner-launcher-matrix-dashboard-refinements",
     "photonest-private-photo-library",
@@ -1103,7 +1106,10 @@ test("generates blog discovery files", async () => {
     "portfolio-accessibility-and-app-categories",
     "public-nuisance-v1-1-1",
     "responsive-verse-card-design",
+    "site-maintenance-update-about-background-2026-10-31",
     "site-maintenance-update-august-2026",
+    "site-maintenance-update-navigation-ticker-2026-10-31",
+    "site-maintenance-update-october-2026",
     "smart-app-control-work-day-with-god",
     "tanyaos-brain-memory-neural-field-2026-09-28",
     "tanyaos-braincog-fork-integration-2026-10-01",
@@ -1204,7 +1210,8 @@ test("renders the community gateway", async () => {
   assert.match(html, /Feedback/);
   assert.match(html, /Support/);
   assert.match(html, /Bug Reports/);
-  assert.match(html, /discord\.com\/widget\?id=1533387552092848248/);
+  assert.match(html, /Load Discord preview/);
+  assert.doesNotMatch(html, /<iframe[^>]+discord\.com\/widget/);
   assert.match(html, /href="discord:\/\/discord\.gg\/ZCrytJXEFC"/);
   assert.doesNotMatch(html, /GitHub Discussions/);
 });

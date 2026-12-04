@@ -60,7 +60,7 @@ export default function JourneyWithJesusCollaborationPage() {
           <h2 id="my-role-title">Working with <em>purpose.</em></h2>
           <div className="collab-role-grid">
             <article><span className="collab-role-index">01 / Founder</span><h3>Eric Oberhausen</h3><p>Founder of Journey with Jesus and the originating creative vision for its Scripture-centered animated storytelling.</p></article>
-            <article><span className="collab-role-index">02 / Editor &amp; Digital Platform Lead</span><h3>Kenneth Salmon</h3><p>Designed and built the project's website, and leads content editing, platform development, maintenance, and ongoing digital operations.</p></article>
+            <article><span className="collab-role-index">02 / Editor &amp; Digital Platform Lead</span><h3>Kenneth Salmon</h3><p>Designed and built the project&apos;s website, and leads content editing, platform development, maintenance, and ongoing digital operations.</p></article>
           </div>
         </div>
       </section>

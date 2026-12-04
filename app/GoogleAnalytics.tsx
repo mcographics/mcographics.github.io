@@ -22,6 +22,8 @@ function setAnalyticsConsent(enabled: boolean) {
   page.gtag?.("consent", "update", { analytics_storage: "granted" });
   if (document.getElementById("majestic-google-analytics")) return;
   page.dataLayer = page.dataLayer || [];
+  // The Google tag snippet enqueues an Arguments object, not an array.
+  // eslint-disable-next-line prefer-rest-params
   page.gtag = function gtag() { page.dataLayer?.push(arguments); };
   page.gtag("js", new Date());
   page.gtag("config", validMeasurementId, { anonymize_ip: true });

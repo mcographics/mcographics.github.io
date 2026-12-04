@@ -8,23 +8,35 @@ export const sortOptions = [
 export const archiveSortStorageKey = 'majestic-archive-sort';
 const legacyStorageKey = 'forgemcp-archive-sort';
 
+export function subscribeArchiveSort(notify) {
+  const onStorage = (event) => {
+    if ([archiveSortStorageKey, legacyStorageKey, null].includes(event.key)) notify();
+  };
+  window.addEventListener('storage', onStorage);
+  window.addEventListener('majestic-archive-sort-changed', notify);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    window.removeEventListener('majestic-archive-sort-changed', notify);
+  };
+}
+
 export function loadArchiveSort(fallback = 'oldest') {
   if (typeof window === 'undefined') return fallback;
   try {
     const saved = window.localStorage.getItem(archiveSortStorageKey);
     if (saved && sortOptions.some(([value]) => value === saved)) return saved;
     const legacy = window.localStorage.getItem(legacyStorageKey);
-    if (legacy && sortOptions.some(([value]) => value === legacy)) {
-      window.localStorage.setItem(archiveSortStorageKey, legacy);
-      return legacy;
-    }
+    if (legacy && sortOptions.some(([value]) => value === legacy)) return legacy;
   } catch { /* Storage may be unavailable; sorting still works for this view. */ }
   return fallback;
 }
 
 export function saveArchiveSort(value) {
   if (!sortOptions.some(([option]) => option === value)) return;
-  try { window.localStorage.setItem(archiveSortStorageKey, value); }
+  try {
+    window.localStorage.setItem(archiveSortStorageKey, value);
+    window.dispatchEvent(new Event('majestic-archive-sort-changed'));
+  }
   catch { /* Keep the selected order for this page when storage is unavailable. */ }
 }
 
