@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import catalog from './catalog.json';
-import { loadArchiveSort, orderRecords, saveArchiveSort, sortOptions } from './archive-order.mjs';
+import { loadArchiveSort, orderRecords, saveArchiveSort, sortOptions, subscribeArchiveSort } from './archive-order.mjs';
 import { chronologyRecords, latestDevelopmentUpdates } from './chronology.mjs';
 
 type RecordEntry = typeof catalog.records[number];
@@ -43,7 +43,9 @@ export default function Encyclopedia() {
   const [menu,setMenu] = useState(false);
   const [page,setPage] = useState(1);
   // The server renders Overview; sorted lists appear after client navigation.
-  const [sortOrder,setSortOrder] = useState('oldest');
+  const [localOrder,setSortOrder] = useState<string | null>(null);
+  const savedOrder = useSyncExternalStore(subscribeArchiveSort, () => loadArchiveSort('oldest'), () => 'oldest');
+  const sortOrder = localOrder ?? savedOrder;
   const request = useRef(0);
   const markdownBody = useRef<HTMLDivElement>(null);
   const chronologyBase=chronologyRecords(catalog.records);
@@ -84,7 +86,6 @@ export default function Encyclopedia() {
     restore(); window.addEventListener('popstate',restore); window.addEventListener('keydown',shortcut);
     return ()=>{ window.removeEventListener('popstate',restore); window.removeEventListener('keydown',shortcut); };
   },[]);
-  useEffect(()=>{setSortOrder(loadArchiveSort('oldest'));},[]);
   useEffect(()=>{
     const body = markdownBody.current;
     function followRecord(event:MouseEvent) {

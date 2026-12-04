@@ -1,40 +1,63 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 type ConsentChoice = "essential" | "analytics";
+const consentKey = "majestic-creations-privacy-consent";
+
+function readChoice(): ConsentChoice | null {
+  try {
+    const saved = window.localStorage.getItem(consentKey);
+    return saved === "essential" || saved === "analytics" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+const readServerChoice = () => undefined;
+
+function subscribeChoice(notify: () => void) {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === consentKey || event.key === null) notify();
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("privacy-consent-changed", notify);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("privacy-consent-changed", notify);
+  };
+}
 
 function publishChoice(choice: ConsentChoice) {
-  window.localStorage.setItem("majestic-creations-privacy-consent", choice);
+  try { window.localStorage.setItem(consentKey, choice); } catch { /* Still apply the choice for this visit. */ }
   window.dispatchEvent(new CustomEvent("privacy-consent-changed", { detail: { analyticsEnabled: choice === "analytics" } }));
 }
 
 export default function PrivacyConsent() {
-  const [ready, setReady] = useState(false);
-  const [choice, setChoice] = useState<ConsentChoice | null>(null);
+  const savedChoice = useSyncExternalStore(subscribeChoice, readChoice, readServerChoice);
+  const [sessionChoice, setSessionChoice] = useState<ConsentChoice | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
+  const [draftAnalytics, setDraftAnalytics] = useState<boolean | null>(null);
+  const choice = savedChoice ?? sessionChoice;
+  const analyticsEnabled = draftAnalytics ?? (choice === "analytics");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("majestic-creations-privacy-consent");
-    if (saved === "essential" || saved === "analytics") {
-      setChoice(saved);
-      setAnalyticsEnabled(saved === "analytics");
-    }
-    setReady(true);
-    const openSettings = () => setSettingsOpen(true);
+    const openSettings = () => {
+      setDraftAnalytics(null);
+      setSettingsOpen(true);
+    };
     window.addEventListener("open-privacy-settings", openSettings);
     return () => window.removeEventListener("open-privacy-settings", openSettings);
   }, []);
 
   const saveChoice = (next: ConsentChoice) => {
     publishChoice(next);
-    setChoice(next);
-    setAnalyticsEnabled(next === "analytics");
+    setSessionChoice(next);
+    setDraftAnalytics(null);
     setSettingsOpen(false);
   };
 
-  if (!ready) return null;
+  if (savedChoice === undefined) return null;
   const panelOpen = choice === null || settingsOpen;
 
   return (
@@ -47,9 +70,9 @@ export default function PrivacyConsent() {
             <p>Essential browser storage remembers your display, accessibility, and privacy choices. Optional Google Analytics helps measure site visits and stays off unless you allow it. Read the <a href="/privacy/">Privacy Policy</a> and <a href="/cookies/">Cookie Notice</a>.</p>
           </div>
           {settingsOpen && choice !== null && (
-            <label className="privacy-analytics-toggle">
-              <input type="checkbox" checked={analyticsEnabled} onChange={(event) => setAnalyticsEnabled(event.target.checked)} />
-              <span><b>Optional analytics</b><small>Allow Google Analytics measurement when it is configured.</small></span>
+            <label className="privacy-analytics-toggle" htmlFor="privacy-analytics">
+              <input id="privacy-analytics" type="checkbox" checked={analyticsEnabled} onChange={(event) => setDraftAnalytics(event.target.checked)} />
+              <span>Optional analytics<small>Allow Google Analytics measurement when it is configured.</small></span>
             </label>
           )}
           <div className="privacy-consent-actions">

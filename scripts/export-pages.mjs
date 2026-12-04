@@ -9,23 +9,32 @@ const repository = process.env.GITHUB_REPOSITORY?.split("/")[1] ?? "";
 const isUserSite = repository.endsWith(".github.io");
 const base = repository && !isUserSite ? `/${repository}` : "";
 const port = 4179;
-const server = spawn(process.execPath, [join(root, "node_modules/vinext/dist/cli.js"), "start", "--port", String(port)], {
+const server = spawn(process.execPath, [join(root, "node_modules/wrangler/bin/wrangler.js"), "dev", "--config", "dist/server/wrangler.json", "--ip", "127.0.0.1", "--inspector-port", "0", "--port", String(port)], {
   cwd: root,
-  env: { ...process.env, WRANGLER_LOG_PATH: ".wrangler/wrangler.log" },
+  env: { ...process.env, WRANGLER_SEND_METRICS: "false", WRANGLER_LOG_PATH: ".wrangler/wrangler.log" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 
+let previewLogs = "";
+let previewError;
+for (const stream of [server.stdout, server.stderr]) {
+  stream.setEncoding("utf8");
+  stream.on("data", (chunk) => { previewLogs = (previewLogs + chunk).slice(-12_000); });
+}
+server.on("error", (error) => { previewError = error; });
+
 async function waitForSite(path = "/") {
   for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (previewError || server.exitCode !== null || server.signalCode !== null) break;
     try {
-      const response = await fetch(`http://127.0.0.1:${port}${path}`);
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, { signal: AbortSignal.timeout(3_000) });
       if (response.ok) return response.text();
     } catch {
       // The preview may still be starting; retry until the deadline.
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
-  throw new Error("The production preview did not start in time.");
+  throw new Error(`Production Worker preview could not render ${path}. ${previewError?.message ?? ""}\n${previewLogs}`);
 }
 
 try {

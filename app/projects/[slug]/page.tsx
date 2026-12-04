@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import SiteHeader from "../../SiteHeader";
 import { projectDetails } from "../project-details";
 import FieroLinkSafetyNotice from "../FieroLinkSafetyNotice";

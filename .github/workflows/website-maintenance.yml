@@ -4,6 +4,7 @@ on:
     - cron: '0 15 * * 6'
   workflow_dispatch:
 permissions:
+  actions: read
   contents: read
   issues: write
 jobs:
@@ -13,12 +14,29 @@ jobs:
       - name: Check alternating Saturday
         id: cadence
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Saturdays 2026-10-24, 2026-11-07, etc. (UTC schedule).
+          if [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' ]]; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The original run timestamp is unchanged when GitHub reruns a job.
+          # Using the current clock can silently skip a rerun on an off week.
+          created_at=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq '.created_at')
+          if [[ -z "$created_at" || "$created_at" == 'null' ]]; then
+            echo 'Cannot determine the original audit date.' >&2
+            exit 1
+          fi
           epoch=$(date -u -d '2026-10-24 00:00:00' +%s)
-          today=$(date -u +%s)
-          weeks=$(( (today - epoch) / 604800 ))
-          if [[ "$GITHUB_EVENT_NAME" == 'workflow_dispatch' ]] || (( weeks % 2 == 0 )); then echo 'run=true' >> "$GITHUB_OUTPUT"; else echo 'run=false' >> "$GITHUB_OUTPUT"; fi
+          created=$(date -u -d "$created_at" +%s)
+          weeks=$(( (created - epoch) / 604800 ))
+          if (( weeks % 2 == 0 )); then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+            echo 'Biweekly audit skipped: off week for the original run date.' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - if: steps.cadence.outputs.run == 'true'
         uses: actions/checkout@v4
       - if: steps.cadence.outputs.run == 'true'

@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import type { BlogArchivePost } from "./posts";
-import { loadArchiveSort, orderRecords, saveArchiveSort, sortOptions } from "../archive-sort.mjs";
+import { loadArchiveSort, orderRecords, saveArchiveSort, sortOptions, subscribeArchiveSort } from "../archive-sort.mjs";
 
 export default function PostArchive({ posts, heading = "All articles", startIndex = 1, page = 1, pageSize }: { posts: BlogArchivePost[]; heading?: string; startIndex?: number; page?: number; pageSize?: number }) {
-  const [sortOrder, setSortOrder] = useState("newest");
-
-  useEffect(() => { setSortOrder(loadArchiveSort("newest")); }, []);
+  const [localOrder, setSortOrder] = useState<string | null>(null);
+  const savedOrder = useSyncExternalStore(subscribeArchiveSort, () => loadArchiveSort("newest"), () => "newest");
+  const sortOrder = localOrder ?? savedOrder;
 
   const orderedPosts = useMemo(() => orderRecords(posts, sortOrder), [posts, sortOrder]);
   const pageCount = pageSize ? Math.max(1, Math.ceil(orderedPosts.length / pageSize)) : 1;
