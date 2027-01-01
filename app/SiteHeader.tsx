@@ -6,7 +6,7 @@ import BrandImage from "./BrandImage";
 import ShareButton from "./ShareButton";
 import ThemeToggle from "./ThemeToggle";
 
-type ActivePage = "blog" | "community" | "about";
+type ActivePage = "blog" | "community" | "about" | "merchandise";
 
 type SiteHeaderProps = {
   activePage?: ActivePage;
@@ -65,6 +65,12 @@ const links: NavigationLink[] = [
     label: "Studio",
     href: "/#studio",
     children: [{ label: "About Me", href: "/about", page: "about" }],
+  },
+  {
+    key: "merchandise",
+    label: "Merchandise",
+    href: "/merchandise",
+    page: "merchandise",
   },
   {
     key: "contact",

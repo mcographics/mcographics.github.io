@@ -68,6 +68,7 @@ try {
   await mkdir(join(output, "blog"), { recursive: true });
   await writeFile(join(output, "blog", "index.html"), blogHtml);
   const dynamicRoutes = [
+    '/merchandise',
     '/collaborations',
     '/collaborations/journey-with-jesus',
     '/privacy',
