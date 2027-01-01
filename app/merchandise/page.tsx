@@ -17,7 +17,7 @@ export default function MerchandisePage() {
         <div className="contact-page-intro">
           <p className="eyebrow"><span /> Majestic Creations Merchandise</p>
           <h1 id="merchandise-heading">Merch<br /><em>andise.</em></h1>
-          <p>This is a merchandise test page. Products are not available here yet. Check back soon for Majestic Creations merchandise.</p>
+          <p>Coming soon</p>
         </div>
       </section>
     </main>
